@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Soft Film Tone — 淡色・ナチュラルフィルム一括色調補正</title>
+  <meta name="description" content="PC（Windows）とiPhone（Safari）の両方でまったく同じ色味に一括変換できる、Instagram淡色・ナチュラルフィルム調の写真色調補正Webアプリ。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Soft Film" />
+  <meta name="theme-color" content="#F6F2EC" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icon-64.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #F6F2EC;
+      --surface: #FFFDF9;
+      --surface-subtle: #F2ECE3;
+      --border: #E5DDD2;
+      --border-strong: #D3C7B8;
+      --ink: #2C2621;
+      --ink-muted: #766C61;
+      --ink-soft: #9A8F83;
+      --accent: #826550;
+      --accent-hover: #6B513E;
+      --accent-tint: #EFE7DD;
+      --danger: #B8544B;
+      --success: #527A63;
+      --shadow-sm: 0 2px 10px rgba(44, 38, 33, 0.04);
+      --shadow-md: 0 10px 30px rgba(44, 38, 33, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 36px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(44, 38, 33, 0.1);
+      box-shadow: 0 2px 6px rgba(44, 38, 33, 0.08);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .steps-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .step-item.is-active {
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .step-item.is-done {
+      color: var(--success);
+      border-color: rgba(82, 122, 99, 0.35);
+      background: rgba(82, 122, 99, 0.06);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .step-item.is-active .step-num {
+      background: var(--accent);
+      color: #FFFDF9;
+    }
+
+    .step-item.is-done .step-num {
+      background: var(--success);
+      color: #FFFDF9;
+    }
+
+    .step-sep {
+      color: var(--ink-soft);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    /* Hidden utility */
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: none;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, color 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFDF9;
+      box-shadow: 0 4px 12px rgba(130, 101, 80, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(184, 84, 75, 0.3);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: rgba(184, 84, 75, 0.08);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 13px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Upload Section */
+    .upload-section {
+      max-width: 720px;
+      margin: 22px auto 0;
+    }
+
+    .dropzone {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dropzone.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      transform: translateY(-2px);
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .dropzone h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dropzone p {
+      margin: 0 auto 22px;
+      max-width: 460px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .upload-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .upload-actions .btn-primary {
+      width: 100%;
+      max-width: 320px;
+      min-height: 52px;
+      font-size: 16px;
+    }
+
+    .upload-actions .btn-secondary {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .default-summary-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .default-summary-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .default-summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .spec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-chip strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Workspace Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* Preview Card */
+    .preview-card {
+      padding: 14px;
+    }
+
+    .preview-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 180px;
+    }
+
+    .tone-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-tint);
+      color: var(--accent-hover);
+      border: 1px solid rgba(130, 101, 80, 0.25);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tone-badge.is-original {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .photo-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .photo-dims {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preview-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-toggle.is-active {
+      background: var(--ink);
+      color: #FFFDF9;
+      border-color: var(--ink);
+    }
+
+    .preview-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      max-height: 62vh;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      -webkit-touch-callout: none;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .preview-stage canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 60vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      cursor: pointer;
+    }
+
+    .preview-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 253, 249, 0.7);
+      background: rgba(44, 38, 33, 0.56);
+      color: #FFFDF9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.15s ease;
+    }
+
+    .preview-nav-btn:hover {
+      background: rgba(44, 38, 33, 0.78);
+    }
+
+    .preview-nav-btn.prev { left: 10px; }
+    .preview-nav-btn.next { right: 10px; }
+
+    .preview-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .preview-counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Control Panel */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Presets: mobile horizontal scroll strip */
+    .presets-list {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .preset-card {
+      flex: 0 0 auto;
+      min-width: 146px;
+      min-height: 48px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scroll-snap-align: start;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .preset-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .preset-card.is-active {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .preset-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .swatch-chip {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(44, 38, 33, 0.15);
+      flex-shrink: 0;
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-default-badge {
+      margin-left: auto;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-hover);
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preset-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Accordion */
+    .accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .accordion-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .accordion-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .accordion-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .accordion-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .active-preset-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+
+    .accordion-chevron {
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion[open] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      padding: 4px 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sliders-tip {
+      margin: 10px 0 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .slider-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .slider-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      margin: 0;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(44, 38, 33, 0.2);
+      margin-top: -9px;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(44, 38, 33, 0.2);
+    }
+
+    @media (pointer: coarse) {
+      input[type="range"]::-webkit-slider-thumb {
+        width: 28px;
+        height: 28px;
+        margin-top: -11px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .accordion-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .export-options {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(44, 38, 33, 0.08);
+    }
+
+    /* Desktop Save Card */
+    .desktop-save-card {
+      display: none;
+      padding: 14px;
+    }
+
+    .save-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .save-hint {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Batch Instagram Grid Section */
+    .batch-card {
+      padding: 14px;
+    }
+
+    .batch-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .batch-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .batch-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .thumb-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .thumb-tile.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(130, 101, 80, 0.25);
+    }
+
+    .thumb-tile canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tile-action-btn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .tile-action-btn.remove {
+      top: 0;
+      right: 0;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 5px;
+    }
+
+    .tile-action-btn.save {
+      bottom: 0;
+      right: 0;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 5px;
+    }
+
+    .tile-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 26px;
+      min-width: 26px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid rgba(44, 38, 33, 0.16);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(44, 38, 33, 0.15);
+    }
+
+    .tile-action-btn.remove .tile-pill {
+      padding: 0;
+      width: 26px;
+      color: var(--ink-muted);
+    }
+
+    .tile-index-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(44, 38, 33, 0.62);
+      color: #FFFDF9;
+      font-size: 10px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    /* Sticky Mobile Save Bar */
+    .mobile-sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 -6px 20px rgba(44, 38, 33, 0.08);
+    }
+
+    .mobile-sticky-bar .btn {
+      flex: 1 1 130px;
+      min-height: 46px;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    .mobile-sticky-bar .btn-ios-batch {
+      flex: 1 1 100%;
+      min-height: 44px;
+    }
+
+    .workspace-has-bar {
+      padding-bottom: 92px;
+    }
+
+    /* Full-window Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(246, 242, 236, 0.9);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .drop-overlay-box {
+      width: 100%;
+      max-width: 480px;
+      padding: 40px 24px;
+      border-radius: var(--radius-lg);
+      border: 2px dashed var(--accent);
+      background: var(--surface);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .drop-overlay-box h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .drop-overlay-box p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Modal (Progress & Ready-to-Share) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(44, 38, 33, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    .progress-count {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%);
+      z-index: 110;
+      background: rgba(44, 38, 33, 0.92);
+      color: #FFFDF9;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .app-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Desktop Layout >= 900px */
+    @media (min-width: 900px) {
+      .app-shell {
+        padding: calc(22px + env(safe-area-inset-top)) 26px 40px;
+      }
+
+      .brand h1 {
+        font-size: 22px;
+      }
+
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(350px, 420px);
+        gap: 22px;
+      }
+
+      #previewCard {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      #batchSection {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      #controlPanel {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .presets-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        overflow-x: visible;
+        padding: 0;
+      }
+
+      .preset-card {
+        min-width: 0;
+      }
+
+      .desktop-save-card {
+        display: block;
+      }
+
+      .mobile-sticky-bar {
+        display: none !important;
+      }
+
+      .workspace-has-bar {
+        padding-bottom: 36px;
+      }
+
+      .thumb-grid {
+        gap: 10px;
+      }
+
+      .toast {
+        bottom: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-top">
+          <img class="brand-icon" src="data:image/png;base64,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" alt="Soft Film Tone アイコン" width="34" height="34" />
+          <h1>Soft Film Tone</h1>
+          <span class="privacy-pill" title="サーバーへ送信せず端末内で直接処理します">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            端末内処理・PC/iPhone同一演算
+          </span>
+          <button id="installGuideBtn" type="button" class="btn btn-secondary btn-sm is-hidden">
+            ホーム画面に追加
+          </button>
+        </div>
+        <p class="brand-sub">Instagramの淡色・ナチュラルフィルム調に複数写真を一括変換</p>
+      </div>
+
+      <ol class="steps-bar" aria-label="変換ステップ">
+        <li id="step1Badge" class="step-item is-active"><span class="step-num">1</span>写真を選ぶ</li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li id="step2Badge" class="step-item"><span class="step-num">2</span>トーン確認</li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li id="step3Badge" class="step-item"><span class="step-num">3</span>保存</li>
+      </ol>
+    </header>
+
+    <main id="mainContent">
+      <input id="fileInput" type="file" accept="image/*" multiple class="is-hidden" />
+
+      <!-- Step 1: Upload / Dropzone -->
+      <section id="uploadSection" class="upload-section" aria-label="写真を選択">
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <h2>写真を選ぶと自動で淡色フィルム調に</h2>
+          <p>PCからはドラッグ＆ドロップ、iPhoneからはフォトライブラリから複数枚まとめて選べます。選んだ瞬間に初期設定の淡色トーンが自動適用されます。</p>
+
+          <div class="upload-actions">
+            <button id="selectPhotosBtn" type="button" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              写真を選ぶ（複数枚OK）
+            </button>
+            <button id="loadSamplesBtn" type="button" class="btn btn-secondary">
+              サンプル写真でトーンを試す
+            </button>
+          </div>
+        </div>
+
+        <div class="default-summary-card">
+          <div class="default-summary-title">
+            <span>初期設定：ナチュラル淡色（自動適用）</span>
+            <span class="section-note">全10プリセット切替可</span>
+          </div>
+          <div class="default-summary-chips">
+            <span class="spec-chip">露出 <strong>+15%</strong></span>
+            <span class="spec-chip">シャドウ <strong>+35%</strong></span>
+            <span class="spec-chip">ハイライト <strong>-30%</strong></span>
+            <span class="spec-chip">コントラスト <strong>-20%</strong></span>
+            <span class="spec-chip">彩度 <strong>-12%</strong></span>
+            <span class="spec-chip">色温度 <strong>+8%</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2 & 3: Workspace -->
+      <section id="workspaceSection" class="workspace-grid is-hidden" aria-label="色調補正ワークスペース">
+        <!-- Main Preview -->
+        <article id="previewCard" class="card preview-card">
+          <div class="preview-topbar">
+            <div class="preview-meta">
+              <span id="toneStatusBadge" class="tone-badge">補正後</span>
+              <span id="activePhotoName" class="photo-name">-</span>
+              <span id="activePhotoDims" class="photo-dims"></span>
+            </div>
+            <div class="preview-tools">
+              <button id="compareToggleBtn" type="button" class="btn btn-secondary btn-sm compare-toggle" aria-pressed="false">
+                元画像と比較
+              </button>
+            </div>
+          </div>
+
+          <div id="previewStage" class="preview-stage">
+            <canvas id="previewCanvas" aria-label="補正プレビュー画像"></canvas>
+            <button id="prevPhotoBtn" type="button" class="preview-nav-btn prev is-hidden" aria-label="前の写真">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button id="nextPhotoBtn" type="button" class="preview-nav-btn next is-hidden" aria-label="次の写真">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="preview-footer">
+            <span>画像を長押し（または「元画像と比較」）で補正前を確認</span>
+            <span id="previewCounter" class="preview-counter">1 / 1</span>
+          </div>
+        </article>
+
+        <!-- Control Panel (Right on Desktop, Middle on Mobile) -->
+        <aside id="controlPanel" class="control-panel" aria-label="プリセット・微調整・保存">
+          <!-- 10 Presets -->
+          <section id="presetsSection" class="card panel-card" aria-label="色調プリセット">
+            <div class="section-head">
+              <h2 class="section-title">プリセット（10種）</h2>
+              <span class="section-note">全写真に一括適用</span>
+            </div>
+            <div id="presetsList" class="presets-list" role="radiogroup" aria-label="フィルムトーンプリセット"></div>
+          </section>
+
+          <!-- Collapsible Fine-Tuning Sliders -->
+          <details id="adjustAccordion" class="accordion">
+            <summary class="accordion-summary">
+              <span class="accordion-summary-left">
+                <span class="accordion-title">微調整スライダー</span>
+                <span id="currentPresetPill" class="active-preset-pill">ナチュラル淡色</span>
+              </span>
+              <svg class="accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+
+            <div class="accordion-body">
+              <p class="sliders-tip">項目名をダブルタップするとその項目だけプリセット値に戻せます。</p>
+              <div id="slidersContainer" class="slider-list"></div>
+              <div class="accordion-actions">
+                <button id="resetDefaultBtn" type="button" class="btn btn-ghost btn-sm">
+                  初期設定に戻す
+                </button>
+              </div>
+
+              <div class="export-options">
+                <div class="option-group">
+                  <span class="option-label">書き出し解像度</span>
+                  <div class="segmented" role="group" aria-label="書き出し解像度">
+                    <button type="button" class="seg-btn is-active" data-export-max="4096">オリジナル (最大4096px)</button>
+                    <button type="button" class="seg-btn" data-export-max="2048">SNS最適化 (2048px)</button>
+                  </div>
+                </div>
+                <div class="option-group">
+                  <span class="option-label">JPEG画質</span>
+                  <div class="segmented" role="group" aria-label="JPEG画質">
+                    <button type="button" class="seg-btn is-active" data-export-quality="0.92">高画質 (92%)</button>
+                    <button type="button" class="seg-btn" data-export-quality="0.85">標準 (85%)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Desktop Save Card -->
+          <section id="desktopSaveCard" class="card desktop-save-card" aria-label="保存操作">
+            <div class="section-head">
+              <h2 class="section-title">保存する</h2>
+              <span id="desktopPhotoCountNote" class="section-note">0枚</span>
+            </div>
+            <div class="save-btn-stack">
+              <button id="desktopSaveOneBtn" type="button" class="btn btn-secondary btn-full">
+                表示中の1枚を保存
+              </button>
+              <button id="desktopSaveZipBtn" type="button" class="btn btn-primary btn-full">
+                ZIPでまとめて保存
+              </button>
+            </div>
+            <p class="save-hint">
+              同じ計算式（sRGB線形変換＋決定論的LUT）を使うため、WindowsでもiPhoneでもまったく同じ色味で保存されます。
+            </p>
+          </section>
+        </aside>
+
+        <!-- Batch Grid (Instagram 3-col style) -->
+        <section id="batchSection" class="card batch-card" aria-label="読み込んだ写真一覧">
+          <div class="batch-header">
+            <div class="batch-title-wrap">
+              <h2 class="section-title">一括プレビュー（<span id="batchCountLabel">0</span>枚）</h2>
+              <span class="section-note">Instagramフィード風の統一感を一覧で確認できます</span>
+            </div>
+            <div class="batch-actions">
+              <button id="addMoreBtn" type="button" class="btn btn-secondary btn-sm">＋ 写真を追加</button>
+              <button id="clearAllBtn" type="button" class="btn btn-danger-ghost btn-sm">すべてクリア</button>
+            </div>
+          </div>
+          <div id="thumbGrid" class="thumb-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Soft Film Tone — Pure JavaScript sRGB Tone Engine</span>
+      <span>画像は外部サーバーへ一切アップロードされません</span>
+    </footer>
+  </div>
+
+  <!-- Sticky Bottom Save Bar (Mobile) -->
+  <div id="mobileStickyBar" class="mobile-sticky-bar is-hidden" role="region" aria-label="保存バー">
+    <button id="mobileSaveOneBtn" type="button" class="btn btn-secondary">
+      この1枚を保存
+    </button>
+    <button id="mobileSaveZipBtn" type="button" class="btn btn-primary">
+      ZIPでまとめて保存
+    </button>
+    <button id="mobileIosShareAllBtn" type="button" class="btn btn-secondary btn-ios-batch is-hidden">
+      写真アプリへ一括共有
+    </button>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay is-hidden" aria-hidden="true">
+    <div class="drop-overlay-box">
+      <h3>ここに写真をドロップして追加</h3>
+      <p>現在のプリセットが自動で適用されます</p>
+    </div>
+  </div>
+
+  <!-- Progress / Ready-to-Share Modal -->
+  <div id="modalBackdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">画像を書き出しています...</h3>
+      <p id="modalDesc">端末内で1枚ずつ順番に高画質処理しています。</p>
+      <div id="modalProgressWrap">
+        <div class="progress-track">
+          <div id="modalProgressFill" class="progress-fill"></div>
+        </div>
+        <div id="modalProgressCount" class="progress-count">0 / 0</div>
+      </div>
+      <div class="modal-actions">
+        <button id="modalPrimaryActionBtn" type="button" class="btn btn-primary btn-full is-hidden">
+          準備完了・タップして保存
+        </button>
+        <button id="modalFallbackZipBtn" type="button" class="btn btn-secondary btn-full is-hidden">
+          ZIPでダウンロードする
+        </button>
+        <button id="modalCancelBtn" type="button" class="btn btn-ghost btn-full">
+          キャンセル
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. 10 Curated Pale / Natural Film Presets
+    // =========================================================================
+    const PRESETS = [
+      {
+        id: 'natural',
+        name: 'ナチュラル淡色',
+        desc: '迷ったらこれ・自然な抜け感',
+        isDefault: true,
+        swatch: ['#F3EDE4', '#C6B5A3'],
+        params: { exposure: 15, shadows: 35, highlights: -30, contrast: -20, saturation: -12, temp: 8, tint: 0, fade: 10 }
+      },
+      {
+        id: 'milk',
+        name: 'ミルクベージュ',
+        desc: 'ふんわり柔らかな淡色カフェ調',
+        swatch: ['#F7F1E7', '#D6C2AE'],
+        params: { exposure: 22, shadows: 45, highlights: -38, contrast: -28, saturation: -18, temp: 14, tint: 3, fade: 16 }
+      },
+      {
+        id: 'warm',
+        name: 'あたたかい日常',
+        desc: '肌や木のぬくもりを活かす',
+        swatch: ['#F5E8D7', '#D1A982'],
+        params: { exposure: 12, shadows: 30, highlights: -25, contrast: -12, saturation: -6, temp: 22, tint: 4, fade: 8 }
+      },
+      {
+        id: 'muted',
+        name: 'くすみフィルム',
+        desc: '彩度を抑えたマットな余韻',
+        swatch: ['#EAE4DC', '#A79E95'],
+        params: { exposure: 6, shadows: 28, highlights: -35, contrast: -15, saturation: -26, temp: 6, tint: -5, fade: 24 }
+      },
+      {
+        id: 'airy',
+        name: '透明エアリー',
+        desc: 'すっきり澄んだ朝の光',
+        swatch: ['#EEF3F7', '#B7CAD8'],
+        params: { exposure: 20, shadows: 40, highlights: -22, contrast: -18, saturation: -10, temp: -10, tint: -2, fade: 10 }
+      },
+      {
+        id: 'portra',
+        name: 'ポートラ風',
+        desc: '美しい肌色とフィルムの立体感',
+        swatch: ['#F2E6DA', '#C89E7E'],
+        params: { exposure: 14, shadows: 26, highlights: -28, contrast: -8, saturation: 4, temp: 12, tint: 6, fade: 8 }
+      },
+      {
+        id: 'chrome',
+        name: 'クラシッククローム',
+        desc: '落ち着いた陰影と雑誌風の深み',
+        swatch: ['#E3E6E4', '#7C8A88'],
+        params: { exposure: 4, shadows: 18, highlights: -42, contrast: 10, saturation: -22, temp: -4, tint: -8, fade: 14 }
+      },
+      {
+        id: 'sakura',
+        name: 'さくらミルク',
+        desc: 'ほんのり血色感のあるやさしい春色',
+        swatch: ['#F6EAEB', '#D9B6BC'],
+        params: { exposure: 18, shadows: 38, highlights: -30, contrast: -22, saturation: -8, temp: 4, tint: 16, fade: 14 }
+      },
+      {
+        id: 'latte',
+        name: 'ヴィンテージラテ',
+        desc: '深みのあるセピア寄りレトロ',
+        swatch: ['#E9DDD0', '#9E8268'],
+        params: { exposure: -4, shadows: 22, highlights: -45, contrast: -6, saturation: -28, temp: 28, tint: 5, fade: 28 }
+      },
+      {
+        id: 'mono',
+        name: 'やわらかモノクロ',
+        desc: '黒を締めすぎない優しい白黒',
+        swatch: ['#EAE8E4', '#8A8782'],
+        params: { exposure: 10, shadows: 32, highlights: -25, contrast: -8, saturation: -100, temp: 0, tint: 0, fade: 22 }
+      }
+    ];
+
+    const SLIDER_SPECS = [
+      { key: 'exposure', label: '露出（明るさ）', min: -100, max: 100 },
+      { key: 'shadows', label: 'シャドウ', min: -100, max: 100 },
+      { key: 'highlights', label: 'ハイライト', min: -100, max: 100 },
+      { key: 'contrast', label: 'コントラスト', min: -100, max: 100 },
+      { key: 'saturation', label: '彩度', min: -100, max: 100 },
+      { key: 'temp', label: '色温度（暖色）', min: -100, max: 100 },
+      { key: 'fade', label: 'フェード（マット感）', min: 0, max: 100 },
+      { key: 'tint', label: '色かぶり（ティント）', min: -100, max: 100 }
+    ];
+
+    // =========================================================================
+    // 2. Deterministic Pure-JS Color Engine (Identical on Windows & iPhone Safari)
+    // =========================================================================
+    const ToneEngine = (() => {
+      const TONE_SIZE = 4096;
+      const TONE_MAX = 1.6;
+      const TONE_SCALE = TONE_SIZE / TONE_MAX; // 2560
+
+      const SRGB_TO_LIN = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const c = i / 255;
+        SRGB_TO_LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      }
+
+      function linToPercep(x) {
+        if (x <= 0) return 0;
+        if (x <= 0.0031308) return x * 12.92;
+        return 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+
+      function toneCurve(p, shadows, highlights, contrast, fade, hasHeadroom) {
+        const s = shadows / 100;
+        const h = highlights / 100;
+        const c = contrast / 100;
+        const f = fade / 100;
+
+        // 1. Soft headroom compression above 1.0 (C1 continuous at p=1.0)
+        if (p > 1.0) {
+          p = 1.0 + 0.22 * Math.tanh((p - 1.0) / 0.22);
+        }
+
+        // 2. Highlights (strictly monotonic over [0, 1.22])
+        if (h !== 0 && p > 0.25) {
+          const t = Math.min(1.0, (p - 0.25) / 0.75);
+          if (h < 0) {
+            const wH = t * t * (3.0 - 2.0 * t);
+            p += h * 0.14 * wH;
+            if (p > 0.85) {
+              p = 0.85 + (p - 0.85) * (1.0 + h * 0.22);
+            }
+          } else {
+            const wHUp = t * t * (1.0 - t) * 4.0;
+            p += h * 0.18 * wHUp;
+          }
+        }
+
+        // 3. Soft film shoulder into [0, 1] (depends ONLY on global flags -> 0 monotonicity violations)
+        if ((hasHeadroom || h < 0) && p > 0.90) {
+          p = 0.90 + 0.10 * Math.tanh((p - 0.90) / 0.10);
+        }
+        p = clamp01(p);
+
+        // 4. Shadows (strictly monotonic lift/deepen on lower tones; negative never crushes flat to 0)
+        if (s !== 0 && p > 0 && p < 1) {
+          const u = 1.0 - p;
+          if (s > 0) {
+            p = clamp01(p + s * 0.34 * u * u * (1.0 - Math.exp(-6.0 * p)));
+          } else {
+            p = clamp01(p + s * 0.26 * u * u * (1.0 - Math.exp(-3.5 * p)));
+          }
+        }
+
+        // 5. Contrast (strictly monotonic S-curve / soft compression)
+        if (c !== 0) {
+          if (c < 0) {
+            p = 0.5 + (p - 0.5) * (1.0 + c * 0.24);
+            p -= (c * 0.04) * Math.sin(2.0 * Math.PI * p);
+          } else {
+            p -= (c * 0.11) * Math.sin(2.0 * Math.PI * p);
+          }
+          p = clamp01(p);
+        }
+
+        // 6. Matte Fade (lifts black point smoothly)
+        if (f > 0) {
+          const lift = f * 0.18;
+          p += lift * (1.0 - p) * (1.0 - p);
+        }
+
+        return clamp01(p);
+      }
+
+      function buildLUTs(params) {
+        const exposure = Number(params.exposure) || 0;
+        const shadows = Number(params.shadows) || 0;
+        const highlights = Number(params.highlights) || 0;
+        const contrast = Number(params.contrast) || 0;
+        const saturation = Number(params.saturation) || 0;
+        const temp = Number(params.temp) || 0;
+        const tint = Number(params.tint) || 0;
+        const fade = Number(params.fade) || 0;
+
+        const isIdentity =
+          exposure === 0 && shadows === 0 && highlights === 0 &&
+          contrast === 0 && saturation === 0 && temp === 0 &&
+          tint === 0 && fade === 0;
+
+        const expGain = Math.pow(2, (exposure / 100) * 1.45);
+        const t = temp / 100;
+        const ti = tint / 100;
+        const rm = 1.0 + t * 0.44 + ti * 0.12;
+        const gm = 1.0 + t * 0.08 - ti * 0.16;
+        const bm = 1.0 - t * 0.48 + ti * 0.12;
+        const lw = 0.2126 * rm + 0.7152 * gm + 0.0722 * bm;
+
+        const rg = (rm / lw) * expGain;
+        const gg = (gm / lw) * expGain;
+        const bg = (bm / lw) * expGain;
+        const hasHeadroom = rg > 1.0001 || gg > 1.0001 || bg > 1.0001;
+
+        const rLut = new Float32Array(256);
+        const gLut = new Float32Array(256);
+        const bLut = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const lin = SRGB_TO_LIN[i];
+          rLut[i] = linToPercep(lin * rg);
+          gLut[i] = linToPercep(lin * gg);
+          bLut[i] = linToPercep(lin * bg);
+        }
+
+        const toneLut = new Float32Array(TONE_SIZE + 1);
+        for (let i = 0; i <= TONE_SIZE; i++) {
+          const p = i / TONE_SCALE;
+          toneLut[i] = toneCurve(p, shadows, highlights, contrast, fade, hasHeadroom);
+        }
+
+        return {
+          isIdentity,
+          rLut,
+          gLut,
+          bLut,
+          toneLut,
+          satFactor: 1.0 + saturation / 100
+        };
+      }
+
+      function applyTone(src, dst, luts) {
+        if (luts.isIdentity) {
+          dst.set(src);
+          return;
+        }
+        const { rLut, gLut, bLut, toneLut, satFactor } = luts;
+        const len = src.length;
+        for (let i = 0; i < len; i += 4) {
+          const rp = rLut[src[i]];
+          const gp = gLut[src[i + 1]];
+          const bp = bLut[src[i + 2]];
+
+          const y = 0.2126 * rp + 0.7152 * gp + 0.0722 * bp;
+
+          const yi = y >= TONE_MAX ? TONE_SIZE : (y * TONE_SCALE + 0.5) | 0;
+          const ri = rp >= TONE_MAX ? TONE_SIZE : (rp * TONE_SCALE + 0.5) | 0;
+          const gi = gp >= TONE_MAX ? TONE_SIZE : (gp * TONE_SCALE + 0.5) | 0;
+          const bi = bp >= TONE_MAX ? TONE_SIZE : (bp * TONE_SCALE + 0.5) | 0;
+
+          const y2 = toneLut[yi];
+          const rpC = toneLut[ri];
+          const gpC = toneLut[gi];
+          const bpC = toneLut[bi];
+
+          const chromaScale = y2 < y ? (y > 0.000001 ? y2 / y : 1.0) : 1.0;
+          let rpL = y2 + (rp - y) * chromaScale;
+          let gpL = y2 + (gp - y) * chromaScale;
+          let bpL = y2 + (bp - y) * chromaScale;
+          if (rpL < 0) rpL = 0; else if (rpL > 1) rpL = 1;
+          if (gpL < 0) gpL = 0; else if (gpL > 1) gpL = 1;
+          if (bpL < 0) bpL = 0; else if (bpL > 1) bpL = 1;
+
+          let r = 0.55 * rpL + 0.45 * rpC;
+          let g = 0.55 * gpL + 0.45 * gpC;
+          let b = 0.55 * bpL + 0.45 * bpC;
+
+          if (satFactor !== 1.0) {
+            const ym = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            r = ym + (r - ym) * satFactor;
+            g = ym + (g - ym) * satFactor;
+            b = ym + (b - ym) * satFactor;
+          }
+
+          dst[i]     = r <= 0 ? 0 : (r >= 1 ? 255 : (r * 255 + 0.5) | 0);
+          dst[i + 1] = g <= 0 ? 0 : (g >= 1 ? 255 : (g * 255 + 0.5) | 0);
+          dst[i + 2] = b <= 0 ? 0 : (b >= 1 ? 255 : (b * 255 + 0.5) | 0);
+          dst[i + 3] = src[i + 3];
+        }
+      }
+
+      return { buildLUTs, applyTone, toneCurve, linToPercep, SRGB_TO_LIN };
+    })();
+
+    // =========================================================================
+    // 3. Zero-Dependency Pure-JS ZIP Builder (STORE method, UTF-8, CRC-32)
+    // =========================================================================
+    const ZipBuilder = (() => {
+      const CRC_TABLE = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        CRC_TABLE[i] = c >>> 0;
+      }
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function dosDateTime(date) {
+        const y = Math.max(1980, date.getFullYear());
+        const dosTime = ((date.getHours() & 0x1F) << 11) |
+                        ((date.getMinutes() & 0x3F) << 5) |
+                        ((date.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((y - 1980) & 0x7F) << 9) |
+                        (((date.getMonth() + 1) & 0x0F) << 5) |
+                        (date.getDate() & 0x1F);
+        return { dosTime, dosDate };
+      }
+
+      function dedupeName(name, used) {
+        if (!used.has(name)) {
+          used.add(name);
+          return name;
+        }
+        const dot = name.lastIndexOf('.');
+        const base = dot > 0 ? name.slice(0, dot) : name;
+        const ext = dot > 0 ? name.slice(dot) : '';
+        let n = 2;
+        while (used.has(`${base}_${n}${ext}`)) {
+          n++;
+        }
+        const unique = `${base}_${n}${ext}`;
+        used.add(unique);
+        return unique;
+      }
+
+      function createZipBlob(entries) {
+        const encoder = new TextEncoder();
+        const now = dosDateTime(new Date());
+        const usedNames = new Set();
+        const parts = [];
+        const centralDir = [];
+        let offset = 0;
+
+        for (let i = 0; i < entries.length; i++) {
+          const uniqueName = dedupeName(entries[i].name, usedNames);
+          const nameBytes = encoder.encode(uniqueName);
+          const data = entries[i].data;
+          const crc = crc32(data);
+          const size = data.length >>> 0;
+
+          // Local File Header (30 bytes + filename)
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lfh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);          // version needed
+          lv.setUint16(6, 0x0800, true);      // UTF-8 filename flag
+          lv.setUint16(8, 0, true);           // method 0 = STORE
+          lv.setUint16(10, now.dosTime, true);
+          lv.setUint16(12, now.dosDate, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          parts.push(lfh, data);
+
+          // Central Directory Header (46 bytes + filename)
+          const cdh = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cdh.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);          // version made by
+          cv.setUint16(6, 20, true);          // version needed
+          cv.setUint16(8, 0x0800, true);      // UTF-8 flag
+          cv.setUint16(10, 0, true);          // method 0 = STORE
+          cv.setUint16(12, now.dosTime, true);
+          cv.setUint16(14, now.dosDate, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset >>> 0, true);
+          cdh.set(nameBytes, 46);
+
+          centralDir.push(cdh);
+          offset += lfh.length + size;
+        }
+
+        let cdSize = 0;
+        for (let i = 0; i < centralDir.length; i++) {
+          parts.push(centralDir[i]);
+          cdSize += centralDir[i].length;
+        }
+
+        // End of Central Directory Record (22 bytes)
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cdSize >>> 0, true);
+        ev.setUint32(16, offset >>> 0, true);
+        ev.setUint16(20, 0, true);
+        parts.push(eocd);
+
+        return new Blob(parts, { type: 'application/zip' });
+      }
+
+      return { createZipBlob, crc32 };
+    })();
+
+    // =========================================================================
+    // 4. Canvas & Image Helpers (Forced sRGB + iOS Memory Safety)
+    // =========================================================================
+    function getSrgbContext(canvas) {
+      try {
+        const ctx = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+        if (ctx) return ctx;
+      } catch (_) {}
+      return canvas.getContext('2d', { willReadFrequently: true });
+    }
+
+    function fitDimensions(w, h, maxEdge, maxPixels) {
+      let scale = 1;
+      const longEdge = Math.max(w, h);
+      if (longEdge > maxEdge) {
+        scale = Math.min(scale, maxEdge / longEdge);
+      }
+      if (maxPixels && w * h * scale * scale > maxPixels) {
+        scale = Math.min(scale, Math.sqrt(maxPixels / (w * h)));
+      }
+      return {
+        width: Math.max(1, Math.round(w * scale)),
+        height: Math.max(1, Math.round(h * scale))
+      };
+    }
+
+    async function decodeImageSource(fileOrBlob) {
+      const url = URL.createObjectURL(fileOrBlob);
+      try {
+        const img = new Image();
+        img.decoding = 'async';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('画像を読み込めませんでした'));
+          img.src = url;
+        });
+        if (img.decode) {
+          try { await img.decode(); } catch (_) {}
+        }
+        return {
+          img,
+          width: img.naturalWidth || img.width,
+          height: img.naturalHeight || img.height,
+          cleanup: () => URL.revokeObjectURL(url)
+        };
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        throw err;
+      }
+    }
+
+    async function renderSampleImageBlob(kind) {
+      const canvas = document.createElement('canvas');
+      const w = 1200;
+      const h = 900;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = getSrgbContext(canvas);
+
+      if (kind === 'cafe') {
+        // Warm indoor wooden table, sunlight window & latte cup
+        const wallGrad = ctx.createLinearGradient(0, 0, w, h * 0.65);
+        wallGrad.addColorStop(0, '#E9DFD2');
+        wallGrad.addColorStop(0.55, '#CBBAA6');
+        wallGrad.addColorStop(1, '#7D6A58');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Bright sunlit window patch
+        const winGrad = ctx.createRadialGradient(240, 180, 30, 240, 180, 420);
+        winGrad.addColorStop(0, 'rgba(255, 250, 242, 0.96)');
+        winGrad.addColorStop(0.5, 'rgba(244, 232, 214, 0.55)');
+        winGrad.addColorStop(1, 'rgba(200, 178, 152, 0)');
+        ctx.fillStyle = winGrad;
+        ctx.fillRect(0, 0, w, h * 0.7);
+
+        // Wooden table surface
+        const tableGrad = ctx.createLinearGradient(0, h * 0.52, 0, h);
+        tableGrad.addColorStop(0, '#8C6C50');
+        tableGrad.addColorStop(1, '#4A3628');
+        ctx.fillStyle = tableGrad;
+        ctx.fillRect(0, h * 0.52, w, h * 0.48);
+
+        // Plate shadow + ceramic saucer
+        ctx.fillStyle = 'rgba(30, 22, 16, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(635, 650, 215, 76, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#EAE5DD';
+        ctx.beginPath();
+        ctx.ellipse(610, 635, 200, 70, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Latte cup + crema + skin-tone hand resting nearby
+        ctx.fillStyle = '#F7F4EE';
+        ctx.beginPath();
+        ctx.ellipse(610, 560, 122, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(488, 560, 244, 58);
+        ctx.beginPath();
+        ctx.ellipse(610, 618, 122, 42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#B98C62';
+        ctx.beginPath();
+        ctx.ellipse(610, 558, 106, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#EFE6DA';
+        ctx.beginPath();
+        ctx.ellipse(610, 558, 42, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm portrait / hand accent
+        ctx.fillStyle = '#D7A98E';
+        ctx.beginPath();
+        ctx.ellipse(340, 710, 115, 65, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'park') {
+        // Blue sky & park greenery
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
+        sky.addColorStop(0, '#5A9BE2');
+        sky.addColorStop(0.65, '#9DC7EE');
+        sky.addColorStop(1, '#DDEAF4');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.6);
+
+        // Soft clouds
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (const [cx, cy, rx, ry] of [[280, 170, 140, 48], [390, 185, 110, 40], [880, 140, 160, 52]]) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant trees & lawn
+        const hill = ctx.createLinearGradient(0, h * 0.48, 0, h);
+        hill.addColorStop(0, '#5E9B56');
+        hill.addColorStop(0.45, '#4A7F44');
+        hill.addColorStop(1, '#2B4C29');
+        ctx.fillStyle = hill;
+        ctx.fillRect(0, h * 0.5, w, h * 0.5);
+
+        // Foliage blobs
+        for (const [tx, ty, tr, col] of [
+          [180, 420, 140, '#3C6E3A'],
+          [320, 440, 115, '#4E8647'],
+          [980, 410, 155, '#346334'],
+          [820, 450, 120, '#558B4D']
+        ]) {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Cream picnic blanket
+        ctx.fillStyle = '#EFE8DB';
+        ctx.beginPath();
+        ctx.moveTo(390, 670);
+        ctx.lineTo(830, 670);
+        ctx.lineTo(920, 845);
+        ctx.lineTo(300, 845);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Bright indoor curtain window + dark shadow furniture
+        const room = ctx.createLinearGradient(0, 0, w, h);
+        room.addColorStop(0, '#F8F6F2');
+        room.addColorStop(0.55, '#D8D2C8');
+        room.addColorStop(1, '#262320');
+        ctx.fillStyle = room;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sheer curtain stripes
+        for (let x = 60; x < 640; x += 64) {
+          const fold = ctx.createLinearGradient(x, 0, x + 64, 0);
+          fold.addColorStop(0, 'rgba(255,255,255,0.92)');
+          fold.addColorStop(0.5, 'rgba(226,220,212,0.45)');
+          fold.addColorStop(1, 'rgba(255,255,255,0.88)');
+          ctx.fillStyle = fold;
+          ctx.fillRect(x, 40, 64, 700);
+        }
+
+        // Dark sofa / wood chair silhouette in shadow
+        ctx.fillStyle = '#2F2A26';
+        ctx.fillRect(620, 460, 520, 400);
+        ctx.fillStyle = '#3F3731';
+        ctx.fillRect(650, 490, 460, 220);
+
+        // Linen cushion + vase with dried flower
+        ctx.fillStyle = '#DDD3C4';
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(700, 520, 175, 165, 22);
+        } else {
+          ctx.rect(700, 520, 175, 165);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = '#9C7B5B';
+        ctx.beginPath();
+        ctx.ellipse(500, 685, 58, 92, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+      canvas.width = 1;
+      canvas.height = 1;
+      return blob;
+    }
+
+    // =========================================================================
+    // 5. Application State & DOM References
+    // =========================================================================
+    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+
+    const state = {
+      photos: [],              // [{ id, file, name, origWidth, origHeight, thumbWidth, thumbHeight, thumbSrcData }]
+      activeIndex: 0,
+      activePreview: null,     // { id, width, height, srcData, dstData } — ONE 1000px buffer at a time
+      activePresetId: 'natural',
+      params: { ...PRESETS[0].params },
+      luts: ToneEngine.buildLUTs(PRESETS[0].params),
+      compareToggle: false,
+      compareHold: false,
+      exportMaxEdge: 4096,
+      exportQuality: 0.92,
+      isExporting: false,
+      exportAborted: false,
+      nextPhotoId: 1
+    };
+
+    const el = {
+      fileInput: document.getElementById('fileInput'),
+      uploadSection: document.getElementById('uploadSection'),
+      dropzone: document.getElementById('dropzone'),
+      selectPhotosBtn: document.getElementById('selectPhotosBtn'),
+      loadSamplesBtn: document.getElementById('loadSamplesBtn'),
+      installGuideBtn: document.getElementById('installGuideBtn'),
+      workspaceSection: document.getElementById('workspaceSection'),
+      step1Badge: document.getElementById('step1Badge'),
+      step2Badge: document.getElementById('step2Badge'),
+      step3Badge: document.getElementById('step3Badge'),
+      toneStatusBadge: document.getElementById('toneStatusBadge'),
+      activePhotoName: document.getElementById('activePhotoName'),
+      activePhotoDims: document.getElementById('activePhotoDims'),
+      compareToggleBtn: document.getElementById('compareToggleBtn'),
+      previewStage: document.getElementById('previewStage'),
+      previewCanvas: document.getElementById('previewCanvas'),
+      prevPhotoBtn: document.getElementById('prevPhotoBtn'),
+      nextPhotoBtn: document.getElementById('nextPhotoBtn'),
+      previewCounter: document.getElementById('previewCounter'),
+      presetsList: document.getElementById('presetsList'),
+      adjustAccordion: document.getElementById('adjustAccordion'),
+      currentPresetPill: document.getElementById('currentPresetPill'),
+      slidersContainer: document.getElementById('slidersContainer'),
+      resetDefaultBtn: document.getElementById('resetDefaultBtn'),
+      desktopPhotoCountNote: document.getElementById('desktopPhotoCountNote'),
+      desktopSaveOneBtn: document.getElementById('desktopSaveOneBtn'),
+      desktopSaveZipBtn: document.getElementById('desktopSaveZipBtn'),
+      batchCountLabel: document.getElementById('batchCountLabel'),
+      addMoreBtn: document.getElementById('addMoreBtn'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      thumbGrid: document.getElementById('thumbGrid'),
+      mobileStickyBar: document.getElementById('mobileStickyBar'),
+      mobileSaveOneBtn: document.getElementById('mobileSaveOneBtn'),
+      mobileSaveZipBtn: document.getElementById('mobileSaveZipBtn'),
+      mobileIosShareAllBtn: document.getElementById('mobileIosShareAllBtn'),
+      dropOverlay: document.getElementById('dropOverlay'),
+      modalBackdrop: document.getElementById('modalBackdrop'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalDesc: document.getElementById('modalDesc'),
+      modalProgressWrap: document.getElementById('modalProgressWrap'),
+      modalProgressFill: document.getElementById('modalProgressFill'),
+      modalProgressCount: document.getElementById('modalProgressCount'),
+      modalPrimaryActionBtn: document.getElementById('modalPrimaryActionBtn'),
+      modalFallbackZipBtn: document.getElementById('modalFallbackZipBtn'),
+      modalCancelBtn: document.getElementById('modalCancelBtn'),
+      toast: document.getElementById('toast')
+    };
+
+    const previewCtx = getSrgbContext(el.previewCanvas);
+    let previewRafId = null;
+    let thumbDebounceId = null;
+    let toastTimerId = null;
+    let activeDecodeSeq = 0;
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('is-hidden');
+      clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => {
+        el.toast.classList.add('is-hidden');
+      }, 2800);
+    }
+
+    function formatSigned(val) {
+      return val > 0 ? `+${val}` : String(val);
+    }
+
+    function updateStepIndicators() {
+      const hasPhotos = state.photos.length > 0;
+      el.step1Badge.classList.toggle('is-active', !hasPhotos);
+      el.step1Badge.classList.toggle('is-done', hasPhotos);
+      el.step2Badge.classList.toggle('is-active', hasPhotos);
+    }
+
+    // =========================================================================
+    // 6. UI Rendering: Presets & Fine-Tuning Sliders
+    // =========================================================================
+    function renderPresetsUI() {
+      el.presetsList.innerHTML = '';
+      for (const preset of PRESETS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-card' + (state.activePresetId === preset.id ? ' is-active' : '');
+        btn.dataset.presetId = preset.id;
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', state.activePresetId === preset.id ? 'true' : 'false');
+
+        const top = document.createElement('div');
+        top.className = 'preset-top';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'swatch-chip';
+        swatch.style.background = `linear-gradient(135deg, ${preset.swatch[0]} 50%, ${preset.swatch[1]} 50%)`;
+
+        const name = document.createElement('span');
+        name.className = 'preset-name';
+        name.textContent = preset.name;
+
+        top.appendChild(swatch);
+        top.appendChild(name);
+
+        if (preset.isDefault) {
+          const defBadge = document.createElement('span');
+          defBadge.className = 'preset-default-badge';
+          defBadge.textContent = '初期';
+          top.appendChild(defBadge);
+        }
+
+        const desc = document.createElement('div');
+        desc.className = 'preset-desc';
+        desc.textContent = preset.desc;
+
+        btn.appendChild(top);
+        btn.appendChild(desc);
+
+        btn.addEventListener('click', () => selectPreset(preset.id));
+        el.presetsList.appendChild(btn);
+      }
+      updatePresetSelectionUI();
+    }
+
+    function updatePresetSelectionUI() {
+      const cards = el.presetsList.querySelectorAll('.preset-card');
+      cards.forEach((card) => {
+        const active = card.dataset.presetId === state.activePresetId;
+        card.classList.toggle('is-active', active);
+        card.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      if (state.activePresetId) {
+        const p = PRESETS.find((x) => x.id === state.activePresetId);
+        el.currentPresetPill.textContent = p ? p.name : 'カスタム';
+      } else {
+        el.currentPresetPill.textContent = 'カスタム';
+      }
+    }
+
+    const sliderControls = {};
+
+    function renderSlidersUI() {
+      el.slidersContainer.innerHTML = '';
+      for (const spec of SLIDER_SPECS) {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+
+        const header = document.createElement('div');
+        header.className = 'slider-header';
+
+        const label = document.createElement('label');
+        label.className = 'slider-label';
+        label.htmlFor = `slider_${spec.key}`;
+        label.textContent = spec.label;
+
+        const valOut = document.createElement('span');
+        valOut.className = 'slider-value';
+        valOut.id = `sliderVal_${spec.key}`;
+        valOut.textContent = formatSigned(state.params[spec.key]);
+
+        header.appendChild(label);
+        header.appendChild(valOut);
+
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.id = `slider_${spec.key}`;
+        input.min = String(spec.min);
+        input.max = String(spec.max);
+        input.step = '1';
+        input.value = String(state.params[spec.key]);
+
+        const resetSingleParam = () => {
+          const basePreset = PRESETS.find((p) => p.id === state.activePresetId) || PRESETS[0];
+          const targetVal = basePreset.params[spec.key];
+          state.params[spec.key] = targetVal;
+          input.value = String(targetVal);
+          valOut.textContent = formatSigned(targetVal);
+          detectMatchingPreset();
+          onParamsChanged();
+        };
+
+        let lastTapTime = 0;
+        label.addEventListener('dblclick', resetSingleParam);
+        label.addEventListener('touchend', (e) => {
+          const now = Date.now();
+          if (now - lastTapTime < 340) {
+            e.preventDefault();
+            resetSingleParam();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+        });
+
+        input.addEventListener('input', () => {
+          const v = parseInt(input.value, 10) || 0;
+          state.params[spec.key] = v;
+          valOut.textContent = formatSigned(v);
+          detectMatchingPreset();
+          onParamsChanged();
+        });
+
+        row.appendChild(header);
+        row.appendChild(input);
+        el.slidersContainer.appendChild(row);
+        sliderControls[spec.key] = { input, valOut };
+      }
+    }
+
+    function syncSlidersFromState() {
+      for (const spec of SLIDER_SPECS) {
+        const ctrl = sliderControls[spec.key];
+        if (!ctrl) continue;
+        const v = state.params[spec.key];
+        ctrl.input.value = String(v);
+        ctrl.valOut.textContent = formatSigned(v);
+      }
+    }
+
+    function detectMatchingPreset() {
+      const matched = PRESETS.find((preset) =>
+        SLIDER_SPECS.every((s) => preset.params[s.key] === state.params[s.key])
+      );
+      state.activePresetId = matched ? matched.id : null;
+      updatePresetSelectionUI();
+    }
+
+    function selectPreset(presetId) {
+      const preset = PRESETS.find((p) => p.id === presetId);
+      if (!preset) return;
+      state.activePresetId = preset.id;
+      state.params = { ...preset.params };
+      syncSlidersFromState();
+      updatePresetSelectionUI();
+      onParamsChanged();
+    }
+
+    function onParamsChanged() {
+      state.luts = ToneEngine.buildLUTs(state.params);
+      schedulePreviewRender();
+      scheduleThumbnailsRender();
+    }
+
+    // =========================================================================
+    // 7. Photo Loading, Decoding & Rendering
+    // =========================================================================
+    async function addPhotoFiles(fileList) {
+      const validFiles = Array.from(fileList).filter((f) => {
+        if (f.type && f.type.startsWith('image/')) return true;
+        return /\.(jpe?g|png|webp|heic|heif|avif|bmp|gif)$/i.test(f.name || '');
+      });
+      if (validFiles.length === 0) {
+        showToast('画像ファイルが見つかりませんでした');
+        return;
+      }
+
+      const workCanvas = document.createElement('canvas');
+      const workCtx = getSrgbContext(workCanvas);
+      let addedCount = 0;
+      let failedCount = 0;
+      const firstNewIndex = state.photos.length;
+
+      for (const file of validFiles) {
+        let decoded = null;
+        try {
+          decoded = await decodeImageSource(file);
+          const thumbDims = fitDimensions(decoded.width, decoded.height, 240);
+          workCanvas.width = thumbDims.width;
+          workCanvas.height = thumbDims.height;
+          workCtx.clearRect(0, 0, thumbDims.width, thumbDims.height);
+          workCtx.drawImage(decoded.img, 0, 0, thumbDims.width, thumbDims.height);
+          const thumbSrcData = workCtx.getImageData(0, 0, thumbDims.width, thumbDims.height);
+
+          state.photos.push({
+            id: state.nextPhotoId++,
+            file,
+            name: file.name || `photo_${state.photos.length + 1}.jpg`,
+            origWidth: decoded.width,
+            origHeight: decoded.height,
+            thumbWidth: thumbDims.width,
+            thumbHeight: thumbDims.height,
+            thumbSrcData
+          });
+          addedCount++;
+        } catch (err) {
+          console.error('Failed to decode image:', file.name, err);
+          failedCount++;
+        } finally {
+          if (decoded) decoded.cleanup();
+        }
+      }
+
+      workCanvas.width = 1;
+      workCanvas.height = 1;
+
+      if (addedCount > 0) {
+        if (firstNewIndex === 0) {
+          state.activeIndex = 0;
+        } else {
+          state.activeIndex = firstNewIndex;
+        }
+        updateWorkspaceVisibility();
+        renderThumbGridDOM();
+        renderAllThumbnails();
+        await loadActivePreview();
+        showToast(`${addedCount}枚の写真を読み込み、淡色トーンを適用しました`);
+      }
+      if (failedCount > 0) {
+        showToast(`${failedCount}枚はブラウザで開けない形式のためスキップしました`);
+      }
+    }
+
+    async function loadSamplePhotos() {
+      el.loadSamplesBtn.disabled = true;
+      const origText = el.loadSamplesBtn.textContent;
+      el.loadSamplesBtn.textContent = 'サンプル生成中...';
+      try {
+        const specs = [
+          { kind: 'cafe', name: 'sample_cafe_warm.jpg' },
+          { kind: 'park', name: 'sample_park_sky.jpg' },
+          { kind: 'window', name: 'sample_window_light.jpg' }
+        ];
+        const files = [];
+        for (const s of specs) {
+          const blob = await renderSampleImageBlob(s.kind);
+          files.push(new File([blob], s.name, { type: 'image/jpeg' }));
+        }
+        await addPhotoFiles(files);
+      } finally {
+        el.loadSamplesBtn.disabled = false;
+        el.loadSamplesBtn.textContent = origText;
+      }
+    }
+
+    async function loadActivePreview() {
+      if (state.photos.length === 0) {
+        state.activePreview = null;
+        return;
+      }
+      if (state.activeIndex >= state.photos.length) {
+        state.activeIndex = state.photos.length - 1;
+      }
+      if (state.activeIndex < 0) state.activeIndex = 0;
+
+      const photo = state.photos[state.activeIndex];
+      el.activePhotoName.textContent = photo.name;
+      el.activePhotoDims.textContent = `${photo.origWidth}×${photo.origHeight}`;
+      el.previewCounter.textContent = `${state.activeIndex + 1} / ${state.photos.length}`;
+
+      const multi = state.photos.length > 1;
+      el.prevPhotoBtn.classList.toggle('is-hidden', !multi);
+      el.nextPhotoBtn.classList.toggle('is-hidden', !multi);
+
+      // Update selected tile border immediately
+      const tiles = el.thumbGrid.querySelectorAll('.thumb-tile');
+      tiles.forEach((tile, idx) => {
+        tile.classList.toggle('is-selected', idx === state.activeIndex);
+      });
+
+      if (state.activePreview && state.activePreview.id === photo.id) {
+        renderPreviewCanvas();
+        return;
+      }
+
+      const seq = ++activeDecodeSeq;
+      let decoded = null;
+      try {
+        decoded = await decodeImageSource(photo.file);
+        if (seq !== activeDecodeSeq) return;
+
+        const prevDims = fitDimensions(decoded.width, decoded.height, 1000);
+        const off = document.createElement('canvas');
+        off.width = prevDims.width;
+        off.height = prevDims.height;
+        const offCtx = getSrgbContext(off);
+        offCtx.drawImage(decoded.img, 0, 0, prevDims.width, prevDims.height);
+        const srcData = offCtx.getImageData(0, 0, prevDims.width, prevDims.height);
+        const dstData = offCtx.createImageData(prevDims.width, prevDims.height);
+        off.width = 1;
+        off.height = 1;
+
+        state.activePreview = {
+          id: photo.id,
+          width: prevDims.width,
+          height: prevDims.height,
+          srcData,
+          dstData
+        };
+        renderPreviewCanvas();
+      } catch (err) {
+        console.error('Preview decode failed:', err);
+        showToast('プレビューの生成に失敗しました');
+      } finally {
+        if (decoded) decoded.cleanup();
+      }
+    }
+
+    function renderPreviewCanvas() {
+      const prev = state.activePreview;
+      if (!prev) return;
+      const showOriginal = state.compareToggle || state.compareHold;
+
+      if (el.previewCanvas.width !== prev.width || el.previewCanvas.height !== prev.height) {
+        el.previewCanvas.width = prev.width;
+        el.previewCanvas.height = prev.height;
+      }
+
+      if (showOriginal) {
+        previewCtx.putImageData(prev.srcData, 0, 0);
+        el.toneStatusBadge.textContent = '元画像';
+        el.toneStatusBadge.classList.add('is-original');
+      } else {
+        ToneEngine.applyTone(prev.srcData.data, prev.dstData.data, state.luts);
+        previewCtx.putImageData(prev.dstData, 0, 0);
+        el.toneStatusBadge.textContent = '補正後';
+        el.toneStatusBadge.classList.remove('is-original');
+      }
+    }
+
+    function schedulePreviewRender() {
+      if (previewRafId !== null) return;
+      previewRafId = requestAnimationFrame(() => {
+        previewRafId = null;
+        renderPreviewCanvas();
+      });
+    }
+
+    function renderThumbGridDOM() {
+      el.thumbGrid.innerHTML = '';
+      state.photos.forEach((photo, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'thumb-tile' + (idx === state.activeIndex ? ' is-selected' : '');
+        tile.dataset.photoId = String(photo.id);
+        tile.setAttribute('role', 'button');
+        tile.setAttribute('tabindex', '0');
+        tile.setAttribute('aria-label', `${photo.name} をプレビュー`);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = photo.thumbWidth;
+        canvas.height = photo.thumbHeight;
+
+        const badge = document.createElement('span');
+        badge.className = 'tile-index-badge';
+        badge.textContent = String(idx + 1);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'tile-action-btn remove';
+        removeBtn.setAttribute('aria-label', `${photo.name} を削除`);
+        removeBtn.innerHTML = '<span class="tile-pill" aria-hidden="true">×</span>';
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removePhotoById(photo.id);
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'tile-action-btn save';
+        saveBtn.setAttribute('aria-label', `${photo.name} を保存`);
+        saveBtn.innerHTML = '<span class="tile-pill">保存</span>';
+        saveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          saveSinglePhoto(photo);
+        });
+
+        tile.addEventListener('click', () => {
+          const currentIdx = state.photos.findIndex((p) => p.id === photo.id);
+          if (currentIdx !== -1) {
+            state.activeIndex = currentIdx;
+            loadActivePreview();
+          }
+        });
+
+        tile.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            tile.click();
+          }
+        });
+
+        tile.appendChild(canvas);
+        tile.appendChild(badge);
+        tile.appendChild(removeBtn);
+        tile.appendChild(saveBtn);
+        el.thumbGrid.appendChild(tile);
+      });
+
+      updatePhotoCountLabels();
+    }
+
+    function renderAllThumbnails() {
+      const tiles = el.thumbGrid.querySelectorAll('.thumb-tile');
+      tiles.forEach((tile, idx) => {
+        const photo = state.photos[idx];
+        const canvas = tile.querySelector('canvas');
+        if (!photo || !canvas) return;
+        const ctx = getSrgbContext(canvas);
+        const dst = ctx.createImageData(photo.thumbWidth, photo.thumbHeight);
+        ToneEngine.applyTone(photo.thumbSrcData.data, dst.data, state.luts);
+        ctx.putImageData(dst, 0, 0);
+      });
+    }
+
+    function scheduleThumbnailsRender() {
+      clearTimeout(thumbDebounceId);
+      thumbDebounceId = setTimeout(() => {
+        renderAllThumbnails();
+      }, 140);
+    }
+
+    function updatePhotoCountLabels() {
+      const count = state.photos.length;
+      el.batchCountLabel.textContent = String(count);
+      el.desktopPhotoCountNote.textContent = `${count}枚`;
+
+      const zipLabel = count > 1 ? `ZIPでまとめて保存 (${count}枚)` : 'ZIPでまとめて保存';
+      el.desktopSaveZipBtn.textContent = zipLabel;
+      el.mobileSaveZipBtn.textContent = zipLabel;
+
+      const disableZip = count === 0;
+      el.desktopSaveZipBtn.disabled = disableZip;
+      el.mobileSaveZipBtn.disabled = disableZip;
+      el.desktopSaveOneBtn.disabled = disableZip;
+      el.mobileSaveOneBtn.disabled = disableZip;
+
+      const showIosBatch = isIOS && count >= 2 && count <= 20;
+      el.mobileIosShareAllBtn.classList.toggle('is-hidden', !showIosBatch);
+    }
+
+    function updateWorkspaceVisibility() {
+      const hasPhotos = state.photos.length > 0;
+      el.uploadSection.classList.toggle('is-hidden', hasPhotos);
+      el.workspaceSection.classList.toggle('is-hidden', !hasPhotos);
+      el.mobileStickyBar.classList.toggle('is-hidden', !hasPhotos);
+      el.workspaceSection.classList.toggle('workspace-has-bar', hasPhotos);
+      updateStepIndicators();
+      updatePhotoCountLabels();
+    }
+
+    function removePhotoById(id) {
+      const idx = state.photos.findIndex((p) => p.id === id);
+      if (idx === -1) return;
+      state.photos.splice(idx, 1);
+      if (state.activePreview && state.activePreview.id === id) {
+        state.activePreview = null;
+      }
+      if (state.photos.length === 0) {
+        updateWorkspaceVisibility();
+        el.thumbGrid.innerHTML = '';
+        return;
+      }
+      if (state.activeIndex >= state.photos.length) {
+        state.activeIndex = state.photos.length - 1;
+      }
+      renderThumbGridDOM();
+      renderAllThumbnails();
+      loadActivePreview();
+      updatePhotoCountLabels();
+    }
+
+    function clearAllPhotos() {
+      state.photos = [];
+      state.activeIndex = 0;
+      state.activePreview = null;
+      el.thumbGrid.innerHTML = '';
+      el.fileInput.value = '';
+      updateWorkspaceVisibility();
+      showToast('写真をクリアしました');
+    }
+
+    // =========================================================================
+    // 8. Export & Save Flows (Windows PC Download + iPhone Safari Share/ZIP)
+    // =========================================================================
+    function buildOutputFileName(origName) {
+      const base = (origName || 'photo').replace(/\.[^.]+$/, '');
+      const tag = state.activePresetId || 'custom';
+      return `${base}_${tag}.jpg`;
+    }
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    async function convertPhotoToJpegBlob(photo, exportCanvas, exportCtx) {
+      let decoded = null;
+      try {
+        decoded = await decodeImageSource(photo.file);
+        const dims = fitDimensions(decoded.width, decoded.height, state.exportMaxEdge, 16000000);
+        exportCanvas.width = dims.width;
+        exportCanvas.height = dims.height;
+        exportCtx.clearRect(0, 0, dims.width, dims.height);
+        exportCtx.drawImage(decoded.img, 0, 0, dims.width, dims.height);
+
+        const imgData = exportCtx.getImageData(0, 0, dims.width, dims.height);
+        ToneEngine.applyTone(imgData.data, imgData.data, state.luts);
+        exportCtx.putImageData(imgData, 0, 0);
+
+        const blob = await new Promise((resolve, reject) => {
+          exportCanvas.toBlob((b) => {
+            if (b) resolve(b);
+            else reject(new Error('JPEG書き出しに失敗しました'));
+          }, 'image/jpeg', state.exportQuality);
+        });
+        return blob;
+      } finally {
+        if (decoded) decoded.cleanup();
+      }
+    }
+
+    function openModal({ title, desc, showProgress, primaryText, onPrimary, fallbackText, onFallback, cancelText }) {
+      el.modalTitle.textContent = title;
+      el.modalDesc.textContent = desc;
+      el.modalProgressWrap.classList.toggle('is-hidden', !showProgress);
+
+      if (primaryText && onPrimary) {
+        el.modalPrimaryActionBtn.textContent = primaryText;
+        el.modalPrimaryActionBtn.classList.remove('is-hidden');
+        el.modalPrimaryActionBtn.onclick = onPrimary;
+      } else {
+        el.modalPrimaryActionBtn.classList.add('is-hidden');
+        el.modalPrimaryActionBtn.onclick = null;
+      }
+
+      if (fallbackText && onFallback) {
+        el.modalFallbackZipBtn.textContent = fallbackText;
+        el.modalFallbackZipBtn.classList.remove('is-hidden');
+        el.modalFallbackZipBtn.onclick = onFallback;
+      } else {
+        el.modalFallbackZipBtn.classList.add('is-hidden');
+        el.modalFallbackZipBtn.onclick = null;
+      }
+
+      el.modalCancelBtn.textContent = cancelText || 'キャンセル';
+      el.modalBackdrop.classList.remove('is-hidden');
+    }
+
+    function updateModalProgress(done, total) {
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      el.modalProgressFill.style.width = `${pct}%`;
+      el.modalProgressCount.textContent = `${done} / ${total}`;
+    }
+
+    function closeModal() {
+      el.modalBackdrop.classList.add('is-hidden');
+      el.modalPrimaryActionBtn.onclick = null;
+      el.modalFallbackZipBtn.onclick = null;
+    }
+
+    async function saveSinglePhoto(photo) {
+      if (!photo || state.isExporting) return;
+      state.isExporting = true;
+      state.exportAborted = false;
+
+      const exportCanvas = document.createElement('canvas');
+      const exportCtx = getSrgbContext(exportCanvas);
+      const outName = buildOutputFileName(photo.name);
+
+      try {
+        openModal({
+          title: '高画質で変換中...',
+          desc: `${photo.name} を処理しています。`,
+          showProgress: true,
+          cancelText: 'キャンセル'
+        });
+        updateModalProgress(0, 1);
+
+        const blob = await convertPhotoToJpegBlob(photo, exportCanvas, exportCtx);
+        updateModalProgress(1, 1);
+        if (state.exportAborted) return;
+
+        el.step3Badge.classList.add('is-done');
+        const outFile = new File([blob], outName, { type: 'image/jpeg' });
+
+        let canShareFiles = false;
+        try {
+          canShareFiles = isIOS && typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files: [outFile] });
+        } catch (_) {}
+
+        if (canShareFiles) {
+          try {
+            closeModal();
+            await navigator.share({ files: [outFile], title: outName });
+            showToast('保存・共有シートを開きました');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            // On iOS Safari after async canvas conversion, user activation may expire -> fresh tap modal
+            openModal({
+              title: '写真の準備ができました',
+              desc: '下のボタンを押して共有シートから「画像を保存」を選んでください。',
+              showProgress: false,
+              primaryText: '準備完了・タップして保存',
+              onPrimary: async () => {
+                try {
+                  await navigator.share({ files: [outFile], title: outName });
+                  closeModal();
+                  showToast('保存・共有シートを開きました');
+                } catch (shareErr) {
+                  if (!shareErr || shareErr.name !== 'AbortError') {
+                    triggerDownloadBlob(blob, outName);
+                    closeModal();
+                    showToast('ダウンロードを開始しました');
+                  }
+                }
+              },
+              fallbackText: 'ファイルとしてダウンロード',
+              onFallback: () => {
+                triggerDownloadBlob(blob, outName);
+                closeModal();
+                showToast('ダウンロードを開始しました');
+              },
+              cancelText: '閉じる'
+            });
+            return;
+          }
+        }
+
+        closeModal();
+        triggerDownloadBlob(blob, outName);
+        showToast(`${outName} を保存しました`);
+      } catch (err) {
+        closeModal();
+        console.error('Save single photo error:', err);
+        showToast('画像の保存中にエラーが発生しました');
+      } finally {
+        exportCanvas.width = 1;
+        exportCanvas.height = 1;
+        state.isExporting = false;
+      }
+    }
+
+    function buildZipFileName(count) {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+      return `soft_film_${stamp}_${count}photos.zip`;
+    }
+
+    async function saveAllAsZip() {
+      if (state.photos.length === 0 || state.isExporting) return;
+      state.isExporting = true;
+      state.exportAborted = false;
+
+      const total = state.photos.length;
+      const exportCanvas = document.createElement('canvas');
+      const exportCtx = getSrgbContext(exportCanvas);
+      const entries = [];
+
+      try {
+        openModal({
+          title: 'ZIPファイルを作成中...',
+          desc: '全写真を同じトーンで1枚ずつ順番に変換しています。',
+          showProgress: true,
+          cancelText: 'キャンセル'
+        });
+        updateModalProgress(0, total);
+
+        for (let i = 0; i < total; i++) {
+          if (state.exportAborted) return;
+          const photo = state.photos[i];
+          const blob = await convertPhotoToJpegBlob(photo, exportCanvas, exportCtx);
+          if (state.exportAborted) return;
+          const buf = new Uint8Array(await blob.arrayBuffer());
+          entries.push({
+            name: buildOutputFileName(photo.name),
+            data: buf
+          });
+          updateModalProgress(i + 1, total);
+          // Yield to UI & GC between photos for iPhone Safari stability
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        if (state.exportAborted) return;
+        const zipBlob = ZipBuilder.createZipBlob(entries);
+        const zipName = buildZipFileName(total);
+        el.step3Badge.classList.add('is-done');
+        closeModal();
+        triggerDownloadBlob(zipBlob, zipName);
+        showToast(`${total}枚を ${zipName} として保存しました`);
+      } catch (err) {
+        closeModal();
+        console.error('Batch ZIP error:', err);
+        showToast('ZIPの作成中にエラーが発生しました');
+      } finally {
+        exportCanvas.width = 1;
+        exportCanvas.height = 1;
+        state.isExporting = false;
+      }
+    }
+
+    async function shareAllOnIOS() {
+      if (state.photos.length === 0 || state.isExporting) return;
+      state.isExporting = true;
+      state.exportAborted = false;
+
+      const total = state.photos.length;
+      const exportCanvas = document.createElement('canvas');
+      const exportCtx = getSrgbContext(exportCanvas);
+      const files = [];
+      const usedNames = new Set();
+
+      try {
+        openModal({
+          title: '一括共有の準備中...',
+          desc: '全写真を高画質で変換しています。完了後に共有ボタンが表示されます。',
+          showProgress: true,
+          cancelText: 'キャンセル'
+        });
+        updateModalProgress(0, total);
+
+        for (let i = 0; i < total; i++) {
+          if (state.exportAborted) return;
+          const photo = state.photos[i];
+          const blob = await convertPhotoToJpegBlob(photo, exportCanvas, exportCtx);
+          if (state.exportAborted) return;
+
+          let outName = buildOutputFileName(photo.name);
+          if (usedNames.has(outName)) {
+            const dot = outName.lastIndexOf('.');
+            let n = 2;
+            while (usedNames.has(`${outName.slice(0, dot)}_${n}${outName.slice(dot)}`)) n++;
+            outName = `${outName.slice(0, dot)}_${n}${outName.slice(dot)}`;
+          }
+          usedNames.add(outName);
+          files.push(new File([blob], outName, { type: 'image/jpeg' }));
+          updateModalProgress(i + 1, total);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+
+        if (state.exportAborted) return;
+
+        let canBatchShare = false;
+        try {
+          canBatchShare = typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files });
+        } catch (_) {}
+
+        const triggerZipFallback = async () => {
+          const entries = [];
+          for (const f of files) {
+            entries.push({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) });
+          }
+          const zipBlob = ZipBuilder.createZipBlob(entries);
+          triggerDownloadBlob(zipBlob, buildZipFileName(total));
+          el.step3Badge.classList.add('is-done');
+          closeModal();
+          showToast('ZIPファイルをダウンロードしました');
+        };
+
+        if (!canBatchShare) {
+          await triggerZipFallback();
+          return;
+        }
+
+        el.step3Badge.classList.add('is-done');
+        openModal({
+          title: `${total}枚の写真が準備できました`,
+          desc: '下のボタンをタップし、「画像を保存」を選ぶと写真アプリにまとめて保存できます。',
+          showProgress: false,
+          primaryText: `準備完了・${total}枚を共有して保存`,
+          onPrimary: async () => {
+            try {
+              await navigator.share({ files, title: `${total}枚の写真` });
+              closeModal();
+              showToast('共有シートを開きました');
+            } catch (err) {
+              if (!err || err.name !== 'AbortError') {
+                await triggerZipFallback();
+              }
+            }
+          },
+          fallbackText: '代わりにZIPで保存する',
+          onFallback: triggerZipFallback,
+          cancelText: '閉じる'
+        });
+      } catch (err) {
+        closeModal();
+        console.error('iOS batch share error:', err);
+        showToast('変換中にエラーが発生しました');
+      } finally {
+        exportCanvas.width = 1;
+        exportCanvas.height = 1;
+        state.isExporting = false;
+      }
+    }
+
+    // =========================================================================
+    // 9. Event Listeners & Initialization
+    // =========================================================================
+    function bindEvents() {
+      el.selectPhotosBtn.addEventListener('click', () => el.fileInput.click());
+      el.addMoreBtn.addEventListener('click', () => el.fileInput.click());
+      el.loadSamplesBtn.addEventListener('click', loadSamplePhotos);
+      el.clearAllBtn.addEventListener('click', clearAllPhotos);
+
+      el.fileInput.addEventListener('change', async () => {
+        if (el.fileInput.files && el.fileInput.files.length > 0) {
+          await addPhotoFiles(el.fileInput.files);
+          el.fileInput.value = '';
+        }
+      });
+
+      // Drag and drop on dropzone + full window
+      let dragDepth = 0;
+      const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+
+      window.addEventListener('dragenter', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        if (state.photos.length > 0) {
+          el.dropOverlay.classList.remove('is-hidden');
+        } else {
+          el.dropzone.classList.add('is-dragover');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        if (!hasFiles(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          el.dropOverlay.classList.add('is-hidden');
+          el.dropzone.classList.remove('is-dragover');
+        }
+      });
+
+      window.addEventListener('drop', async (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        el.dropOverlay.classList.add('is-hidden');
+        el.dropzone.classList.remove('is-dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          await addPhotoFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Compare: toggle button + press-and-hold on preview canvas
+      el.compareToggleBtn.addEventListener('click', () => {
+        state.compareToggle = !state.compareToggle;
+        el.compareToggleBtn.classList.toggle('is-active', state.compareToggle);
+        el.compareToggleBtn.setAttribute('aria-pressed', state.compareToggle ? 'true' : 'false');
+        renderPreviewCanvas();
+      });
+
+      const startHold = (e) => {
+        if (e.target !== el.previewCanvas) return;
+        state.compareHold = true;
+        renderPreviewCanvas();
+      };
+      const endHold = () => {
+        if (!state.compareHold) return;
+        state.compareHold = false;
+        renderPreviewCanvas();
+      };
+
+      el.previewCanvas.addEventListener('pointerdown', startHold);
+      window.addEventListener('pointerup', endHold);
+      window.addEventListener('pointercancel', endHold);
+      el.previewCanvas.addEventListener('pointerleave', endHold);
+      el.previewCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Prev / Next navigation + PC keyboard arrows
+      const goPrev = () => {
+        if (state.photos.length <= 1) return;
+        state.activeIndex = (state.activeIndex - 1 + state.photos.length) % state.photos.length;
+        loadActivePreview();
+      };
+      const goNext = () => {
+        if (state.photos.length <= 1) return;
+        state.activeIndex = (state.activeIndex + 1) % state.photos.length;
+        loadActivePreview();
+      };
+      el.prevPhotoBtn.addEventListener('click', goPrev);
+      el.nextPhotoBtn.addEventListener('click', goNext);
+
+      window.addEventListener('keydown', (e) => {
+        if (state.photos.length <= 1) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'ArrowLeft') goPrev();
+        else if (e.key === 'ArrowRight') goNext();
+      });
+
+      // Reset to default preset
+      el.resetDefaultBtn.addEventListener('click', () => {
+        selectPreset('natural');
+        showToast('初期設定（ナチュラル淡色）に戻しました');
+      });
+
+      // Export segmented controls
+      document.querySelectorAll('[data-export-max]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.exportMaxEdge = parseInt(btn.dataset.exportMax, 10) || 4096;
+          document.querySelectorAll('[data-export-max]').forEach((b) =>
+            b.classList.toggle('is-active', b === btn)
+          );
+        });
+      });
+
+      document.querySelectorAll('[data-export-quality]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.exportQuality = parseFloat(btn.dataset.exportQuality) || 0.92;
+          document.querySelectorAll('[data-export-quality]').forEach((b) =>
+            b.classList.toggle('is-active', b === btn)
+          );
+        });
+      });
+
+      // Save buttons
+      el.desktopSaveOneBtn.addEventListener('click', () => saveSinglePhoto(state.photos[state.activeIndex]));
+      el.mobileSaveOneBtn.addEventListener('click', () => saveSinglePhoto(state.photos[state.activeIndex]));
+      el.desktopSaveZipBtn.addEventListener('click', saveAllAsZip);
+      el.mobileSaveZipBtn.addEventListener('click', saveAllAsZip);
+      el.mobileIosShareAllBtn.addEventListener('click', shareAllOnIOS);
+
+      // Modal cancel
+      el.modalCancelBtn.addEventListener('click', () => {
+        state.exportAborted = true;
+        closeModal();
+      });
+
+      if (el.installGuideBtn) {
+        el.installGuideBtn.addEventListener('click', () => {
+          openModal({
+            title: 'iPhoneのホーム画面に追加する',
+            desc: '① Safari画面下の共有ボタン（□に↑）をタップ ②「ホーム画面に追加」→「追加」をタップすると、次から専用アイコン＆全画面アプリとして起動できます。',
+            showProgress: false,
+            cancelText: '閉じる'
+          });
+        });
+      }
+    }
+
+    function init() {
+      if (isIOS && !isStandalone && el.installGuideBtn) {
+        el.installGuideBtn.classList.remove('is-hidden');
+      }
+      renderPresetsUI();
+      renderSlidersUI();
+      bindEvents();
+      updateWorkspaceVisibility();
+    }
+
+    init();
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

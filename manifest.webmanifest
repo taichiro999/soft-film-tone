@@ -1,0 +1,16 @@
+{
+  "name": "Soft Film Tone — 淡色フィルム写真補正",
+  "short_name": "Soft Film",
+  "description": "Instagramの淡色・ナチュラルフィルム調に複数写真を一括変換できるWebアプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F2EC",
+  "theme_color": "#F6F2EC",
+  "lang": "ja",
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
