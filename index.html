@@ -291,6 +291,15 @@
       background: rgba(184, 84, 75, 0.08);
     }
 
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFDF9;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #9E443C;
+    }
+
     .btn-sm {
       min-height: 44px;
       padding: 8px 13px;
@@ -581,10 +590,18 @@
 
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+    }
+
+    .section-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .section-title {
@@ -599,6 +616,20 @@
       color: var(--ink-muted);
     }
 
+    .my-presets-block {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .my-presets-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     /* Presets: mobile horizontal scroll strip */
     .presets-list {
       display: flex;
@@ -609,6 +640,13 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .preset-card-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: 158px;
+      scroll-snap-align: start;
     }
 
     .preset-card {
@@ -627,6 +665,48 @@
       -webkit-user-select: none;
       user-select: none;
       transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .preset-card.is-custom-card {
+      width: 100%;
+      padding-right: 36px;
+    }
+
+    .preset-delete-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .preset-delete-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-delete-btn:hover .preset-delete-pill,
+    .preset-delete-btn:active .preset-delete-pill {
+      border-color: var(--danger);
+      background: rgba(184, 84, 75, 0.1);
+      color: var(--danger);
     }
 
     .preset-card:hover {
@@ -670,6 +750,19 @@
       border-radius: 999px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-strong);
+      color: var(--accent-hover);
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .preset-custom-badge {
+      margin-left: auto;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      border: 1px solid rgba(130, 101, 80, 0.3);
       color: var(--accent-hover);
       font-size: 10px;
       font-weight: 600;
@@ -862,7 +955,10 @@
 
     .accordion-actions {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-top: 14px;
     }
 
@@ -1187,6 +1283,42 @@
       margin-bottom: 16px;
     }
 
+    .modal-input-wrap {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .modal-input-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .modal-text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .modal-recipe-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
     .modal-actions {
       display: flex;
       flex-direction: column;
@@ -1267,7 +1399,8 @@
         padding: 0;
       }
 
-      .preset-card {
+      .preset-card,
+      .preset-card-wrap {
         min-width: 0;
       }
 
@@ -1409,11 +1542,23 @@
 
         <!-- Control Panel (Right on Desktop, Middle on Mobile) -->
         <aside id="controlPanel" class="control-panel" aria-label="プリセット・微調整・保存">
-          <!-- 10 Presets -->
+          <!-- Presets (My Presets + 10 Built-in) -->
           <section id="presetsSection" class="card panel-card" aria-label="色調プリセット">
             <div class="section-head">
               <h2 class="section-title">プリセット（10種）</h2>
-              <span class="section-note">全写真に一括適用</span>
+              <div class="section-head-right">
+                <span class="section-note">全写真に一括適用</span>
+                <button id="quickSavePresetBtn" type="button" class="btn btn-secondary btn-sm is-hidden">
+                  ＋ 今を保存
+                </button>
+              </div>
+            </div>
+            <div id="myPresetsBlock" class="my-presets-block is-hidden">
+              <div class="my-presets-head">
+                <span class="option-label">マイプリセット（<span id="myPresetsCount">0</span>件）</span>
+                <span class="section-note">この端末に保存</span>
+              </div>
+              <div id="myPresetsList" class="presets-list" role="radiogroup" aria-label="保存したマイプリセット"></div>
             </div>
             <div id="presetsList" class="presets-list" role="radiogroup" aria-label="フィルムトーンプリセット"></div>
           </section>
@@ -1434,6 +1579,9 @@
               <p class="sliders-tip">項目名をダブルタップするとその項目だけプリセット値に戻せます。</p>
               <div id="slidersContainer" class="slider-list"></div>
               <div class="accordion-actions">
+                <button id="savePresetBtn" type="button" class="btn btn-primary btn-sm">
+                  ＋ マイプリセットに保存
+                </button>
                 <button id="resetDefaultBtn" type="button" class="btn btn-ghost btn-sm">
                   初期設定に戻す
                 </button>
@@ -1532,6 +1680,11 @@
           <div id="modalProgressFill" class="progress-fill"></div>
         </div>
         <div id="modalProgressCount" class="progress-count">0 / 0</div>
+      </div>
+      <div id="modalInputWrap" class="modal-input-wrap is-hidden">
+        <label for="modalTextInput" class="modal-input-label">プリセット名（最大24文字）</label>
+        <input id="modalTextInput" type="text" maxlength="24" autocomplete="off" placeholder="例：お気に入り淡色 / 公園用" class="modal-text-input" />
+        <div id="modalRecipePreview" class="modal-recipe-preview"></div>
       </div>
       <div class="modal-actions">
         <button id="modalPrimaryActionBtn" type="button" class="btn btn-primary btn-full is-hidden">
@@ -2179,8 +2332,84 @@
     }
 
     // =========================================================================
-    // 5. Application State & DOM References
+    // 5. Application State, Custom Presets & DOM References
     // =========================================================================
+    const CUSTOM_PRESETS_KEY = 'softFilmTone.customPresets.v1';
+
+    function sanitizeParams(raw) {
+      const out = {};
+      for (const spec of SLIDER_SPECS) {
+        const n = Number(raw && raw[spec.key]);
+        const v = Number.isFinite(n) ? Math.round(n) : PRESETS[0].params[spec.key];
+        out[spec.key] = Math.max(spec.min, Math.min(spec.max, v));
+      }
+      return out;
+    }
+
+    function toHex2(n) {
+      return Math.max(0, Math.min(255, n | 0)).toString(16).padStart(2, '0');
+    }
+
+    function computeSwatchFromParams(params) {
+      const luts = ToneEngine.buildLUTs(params);
+      const src = new Uint8ClampedArray([235, 232, 226, 255, 175, 162, 148, 255]);
+      const dst = new Uint8ClampedArray(8);
+      ToneEngine.applyTone(src, dst, luts);
+      return [
+        `#${toHex2(dst[0])}${toHex2(dst[1])}${toHex2(dst[2])}`,
+        `#${toHex2(dst[4])}${toHex2(dst[5])}${toHex2(dst[6])}`
+      ];
+    }
+
+    function formatRecipeShort(params) {
+      const s = (v) => (v > 0 ? `+${v}` : String(v));
+      return `露出${s(params.exposure)} / 影${s(params.shadows)} / 温度${s(params.temp)}`;
+    }
+
+    function formatRecipeFull(params) {
+      const s = (v) => (v > 0 ? `+${v}` : String(v));
+      return `露出 ${s(params.exposure)} ・ シャドウ ${s(params.shadows)} ・ ハイライト ${s(params.highlights)} ・ コントラスト ${s(params.contrast)} ・ 彩度 ${s(params.saturation)} ・ 色温度 ${s(params.temp)} ・ フェード ${s(params.fade)} ・ ティント ${s(params.tint)}`;
+    }
+
+    function loadCustomPresets() {
+      try {
+        if (typeof localStorage === 'undefined') return [];
+        const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && item.params)
+          .map((item) => {
+            const params = sanitizeParams(item.params);
+            const swatch = (Array.isArray(item.swatch) && item.swatch.length === 2 &&
+              typeof item.swatch[0] === 'string' && typeof item.swatch[1] === 'string')
+              ? item.swatch
+              : computeSwatchFromParams(params);
+            return {
+              id: item.id,
+              name: item.name.trim().slice(0, 24) || 'マイプリセット',
+              desc: typeof item.desc === 'string' && item.desc ? item.desc : formatRecipeShort(params),
+              swatch,
+              params,
+              isCustom: true
+            };
+          });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistCustomPresets(list) {
+      try {
+        if (typeof localStorage === 'undefined') return false;
+        localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -2190,6 +2419,7 @@
       photos: [],              // [{ id, file, name, origWidth, origHeight, thumbWidth, thumbHeight, thumbSrcData }]
       activeIndex: 0,
       activePreview: null,     // { id, width, height, srcData, dstData } — ONE 1000px buffer at a time
+      customPresets: loadCustomPresets(),
       activePresetId: 'natural',
       params: { ...PRESETS[0].params },
       luts: ToneEngine.buildLUTs(PRESETS[0].params),
@@ -2201,6 +2431,11 @@
       exportAborted: false,
       nextPhotoId: 1
     };
+
+    function findPresetById(id) {
+      if (!id) return null;
+      return state.customPresets.find((p) => p.id === id) || PRESETS.find((p) => p.id === id) || null;
+    }
 
     const el = {
       fileInput: document.getElementById('fileInput'),
@@ -2222,10 +2457,15 @@
       prevPhotoBtn: document.getElementById('prevPhotoBtn'),
       nextPhotoBtn: document.getElementById('nextPhotoBtn'),
       previewCounter: document.getElementById('previewCounter'),
+      myPresetsBlock: document.getElementById('myPresetsBlock'),
+      myPresetsCount: document.getElementById('myPresetsCount'),
+      myPresetsList: document.getElementById('myPresetsList'),
+      quickSavePresetBtn: document.getElementById('quickSavePresetBtn'),
       presetsList: document.getElementById('presetsList'),
       adjustAccordion: document.getElementById('adjustAccordion'),
       currentPresetPill: document.getElementById('currentPresetPill'),
       slidersContainer: document.getElementById('slidersContainer'),
+      savePresetBtn: document.getElementById('savePresetBtn'),
       resetDefaultBtn: document.getElementById('resetDefaultBtn'),
       desktopPhotoCountNote: document.getElementById('desktopPhotoCountNote'),
       desktopSaveOneBtn: document.getElementById('desktopSaveOneBtn'),
@@ -2245,6 +2485,9 @@
       modalProgressWrap: document.getElementById('modalProgressWrap'),
       modalProgressFill: document.getElementById('modalProgressFill'),
       modalProgressCount: document.getElementById('modalProgressCount'),
+      modalInputWrap: document.getElementById('modalInputWrap'),
+      modalTextInput: document.getElementById('modalTextInput'),
+      modalRecipePreview: document.getElementById('modalRecipePreview'),
       modalPrimaryActionBtn: document.getElementById('modalPrimaryActionBtn'),
       modalFallbackZipBtn: document.getElementById('modalFallbackZipBtn'),
       modalCancelBtn: document.getElementById('modalCancelBtn'),
@@ -2280,62 +2523,99 @@
     // =========================================================================
     // 6. UI Rendering: Presets & Fine-Tuning Sliders
     // =========================================================================
+    function renderPresetCardButton(preset) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-card' +
+        (preset.isCustom ? ' is-custom-card' : '') +
+        (state.activePresetId === preset.id ? ' is-active' : '');
+      btn.dataset.presetId = preset.id;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', state.activePresetId === preset.id ? 'true' : 'false');
+
+      const top = document.createElement('div');
+      top.className = 'preset-top';
+
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch-chip';
+      swatch.style.background = `linear-gradient(135deg, ${preset.swatch[0]} 50%, ${preset.swatch[1]} 50%)`;
+
+      const name = document.createElement('span');
+      name.className = 'preset-name';
+      name.textContent = preset.name;
+
+      top.appendChild(swatch);
+      top.appendChild(name);
+
+      if (preset.isDefault) {
+        const defBadge = document.createElement('span');
+        defBadge.className = 'preset-default-badge';
+        defBadge.textContent = '初期';
+        top.appendChild(defBadge);
+      } else if (preset.isCustom) {
+        const customBadge = document.createElement('span');
+        customBadge.className = 'preset-custom-badge';
+        customBadge.textContent = 'マイ';
+        top.appendChild(customBadge);
+      }
+
+      const desc = document.createElement('div');
+      desc.className = 'preset-desc';
+      desc.textContent = preset.desc;
+
+      btn.appendChild(top);
+      btn.appendChild(desc);
+      btn.addEventListener('click', () => selectPreset(preset.id));
+      return btn;
+    }
+
     function renderPresetsUI() {
+      if (el.myPresetsBlock && el.myPresetsList) {
+        el.myPresetsList.innerHTML = '';
+        const hasCustom = state.customPresets.length > 0;
+        el.myPresetsBlock.classList.toggle('is-hidden', !hasCustom);
+        if (el.myPresetsCount) {
+          el.myPresetsCount.textContent = String(state.customPresets.length);
+        }
+        for (const preset of state.customPresets) {
+          const wrap = document.createElement('div');
+          wrap.className = 'preset-card-wrap';
+
+          const btn = renderPresetCardButton(preset);
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'preset-delete-btn';
+          delBtn.setAttribute('aria-label', `${preset.name} を削除`);
+          delBtn.innerHTML = '<span class="preset-delete-pill" aria-hidden="true">×</span>';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            confirmDeleteCustomPreset(preset);
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(delBtn);
+          el.myPresetsList.appendChild(wrap);
+        }
+      }
+
       el.presetsList.innerHTML = '';
       for (const preset of PRESETS) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'preset-card' + (state.activePresetId === preset.id ? ' is-active' : '');
-        btn.dataset.presetId = preset.id;
-        btn.setAttribute('role', 'radio');
-        btn.setAttribute('aria-checked', state.activePresetId === preset.id ? 'true' : 'false');
-
-        const top = document.createElement('div');
-        top.className = 'preset-top';
-
-        const swatch = document.createElement('span');
-        swatch.className = 'swatch-chip';
-        swatch.style.background = `linear-gradient(135deg, ${preset.swatch[0]} 50%, ${preset.swatch[1]} 50%)`;
-
-        const name = document.createElement('span');
-        name.className = 'preset-name';
-        name.textContent = preset.name;
-
-        top.appendChild(swatch);
-        top.appendChild(name);
-
-        if (preset.isDefault) {
-          const defBadge = document.createElement('span');
-          defBadge.className = 'preset-default-badge';
-          defBadge.textContent = '初期';
-          top.appendChild(defBadge);
-        }
-
-        const desc = document.createElement('div');
-        desc.className = 'preset-desc';
-        desc.textContent = preset.desc;
-
-        btn.appendChild(top);
-        btn.appendChild(desc);
-
-        btn.addEventListener('click', () => selectPreset(preset.id));
-        el.presetsList.appendChild(btn);
+        el.presetsList.appendChild(renderPresetCardButton(preset));
       }
       updatePresetSelectionUI();
     }
 
     function updatePresetSelectionUI() {
-      const cards = el.presetsList.querySelectorAll('.preset-card');
+      const cards = document.querySelectorAll('#myPresetsList .preset-card, #presetsList .preset-card');
       cards.forEach((card) => {
         const active = card.dataset.presetId === state.activePresetId;
         card.classList.toggle('is-active', active);
         card.setAttribute('aria-checked', active ? 'true' : 'false');
       });
-      if (state.activePresetId) {
-        const p = PRESETS.find((x) => x.id === state.activePresetId);
-        el.currentPresetPill.textContent = p ? p.name : 'カスタム';
-      } else {
-        el.currentPresetPill.textContent = 'カスタム';
+      const matched = findPresetById(state.activePresetId);
+      el.currentPresetPill.textContent = matched ? matched.name : 'カスタム';
+      if (el.quickSavePresetBtn) {
+        el.quickSavePresetBtn.classList.toggle('is-hidden', Boolean(matched));
       }
     }
 
@@ -2372,7 +2652,7 @@
         input.value = String(state.params[spec.key]);
 
         const resetSingleParam = () => {
-          const basePreset = PRESETS.find((p) => p.id === state.activePresetId) || PRESETS[0];
+          const basePreset = findPresetById(state.activePresetId) || PRESETS[0];
           const targetVal = basePreset.params[spec.key];
           state.params[spec.key] = targetVal;
           input.value = String(targetVal);
@@ -2420,7 +2700,12 @@
     }
 
     function detectMatchingPreset() {
-      const matched = PRESETS.find((preset) =>
+      const current = findPresetById(state.activePresetId);
+      if (current && SLIDER_SPECS.every((s) => current.params[s.key] === state.params[s.key])) {
+        updatePresetSelectionUI();
+        return;
+      }
+      const matched = [...state.customPresets, ...PRESETS].find((preset) =>
         SLIDER_SPECS.every((s) => preset.params[s.key] === state.params[s.key])
       );
       state.activePresetId = matched ? matched.id : null;
@@ -2428,7 +2713,7 @@
     }
 
     function selectPreset(presetId) {
-      const preset = PRESETS.find((p) => p.id === presetId);
+      const preset = findPresetById(presetId);
       if (!preset) return;
       state.activePresetId = preset.id;
       state.params = { ...preset.params };
@@ -2775,7 +3060,13 @@
     // =========================================================================
     function buildOutputFileName(origName) {
       const base = (origName || 'photo').replace(/\.[^.]+$/, '');
-      const tag = state.activePresetId || 'custom';
+      const preset = findPresetById(state.activePresetId);
+      let tag = 'custom';
+      if (preset) {
+        tag = preset.isCustom
+          ? (preset.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20) || 'my_preset')
+          : preset.id;
+      }
       return `${base}_${tag}.jpg`;
     }
 
@@ -2817,10 +3108,38 @@
       }
     }
 
-    function openModal({ title, desc, showProgress, primaryText, onPrimary, fallbackText, onFallback, cancelText }) {
+    function openModal({
+      title,
+      desc,
+      showProgress,
+      showInput,
+      inputDefault,
+      recipePreview,
+      primaryText,
+      primaryDanger,
+      onPrimary,
+      fallbackText,
+      onFallback,
+      cancelText
+    }) {
       el.modalTitle.textContent = title;
       el.modalDesc.textContent = desc;
       el.modalProgressWrap.classList.toggle('is-hidden', !showProgress);
+
+      if (el.modalInputWrap) {
+        el.modalInputWrap.classList.toggle('is-hidden', !showInput);
+        if (showInput) {
+          el.modalTextInput.value = inputDefault || '';
+          el.modalRecipePreview.textContent = recipePreview || '';
+          el.modalRecipePreview.classList.toggle('is-hidden', !recipePreview);
+        } else {
+          el.modalTextInput.value = '';
+          el.modalTextInput.onkeydown = null;
+        }
+      }
+
+      el.modalPrimaryActionBtn.classList.toggle('btn-danger', !!primaryDanger);
+      el.modalPrimaryActionBtn.classList.toggle('btn-primary', !primaryDanger);
 
       if (primaryText && onPrimary) {
         el.modalPrimaryActionBtn.textContent = primaryText;
@@ -2852,8 +3171,113 @@
 
     function closeModal() {
       el.modalBackdrop.classList.add('is-hidden');
+      if (el.modalInputWrap) {
+        el.modalInputWrap.classList.add('is-hidden');
+        el.modalTextInput.onkeydown = null;
+      }
+      el.modalPrimaryActionBtn.classList.remove('btn-danger');
+      el.modalPrimaryActionBtn.classList.add('btn-primary');
       el.modalPrimaryActionBtn.onclick = null;
       el.modalFallbackZipBtn.onclick = null;
+    }
+
+    function openSavePresetModal() {
+      const current = findPresetById(state.activePresetId);
+      const defaultName = (current && current.isCustom)
+        ? current.name
+        : `マイプリセット ${state.customPresets.length + 1}`;
+      const recipeText = formatRecipeFull(state.params);
+
+      const handleSave = () => {
+        const raw = (el.modalTextInput.value || '').trim();
+        const name = (raw || defaultName).slice(0, 24);
+        const params = sanitizeParams(state.params);
+        const swatch = computeSwatchFromParams(params);
+        const desc = formatRecipeShort(params);
+
+        const existingIdx = state.customPresets.findIndex((p) => p.name === name);
+        let savedPreset;
+        let toastMsg;
+
+        if (existingIdx >= 0) {
+          savedPreset = {
+            ...state.customPresets[existingIdx],
+            name,
+            desc,
+            swatch,
+            params,
+            isCustom: true,
+            updatedAt: Date.now()
+          };
+          state.customPresets[existingIdx] = savedPreset;
+          toastMsg = `「${name}」を上書き保存しました`;
+        } else {
+          savedPreset = {
+            id: `my_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            desc,
+            swatch,
+            params,
+            isCustom: true,
+            createdAt: Date.now()
+          };
+          state.customPresets.unshift(savedPreset);
+          toastMsg = `「${name}」をマイプリセットに保存しました`;
+        }
+
+        const ok = persistCustomPresets(state.customPresets);
+        state.activePresetId = savedPreset.id;
+        renderPresetsUI();
+        closeModal();
+        showToast(ok ? toastMsg : '端末の保存領域がいっぱいで保存できませんでした');
+      };
+
+      openModal({
+        title: 'マイプリセットに保存',
+        desc: 'いま調整した色味を、この端末に名前をつけて残します（同じ名前なら上書き更新）。',
+        showProgress: false,
+        showInput: true,
+        inputDefault: defaultName,
+        recipePreview: recipeText,
+        primaryText: '保存する',
+        onPrimary: handleSave,
+        cancelText: 'キャンセル'
+      });
+
+      el.modalTextInput.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSave();
+        }
+      };
+
+      requestAnimationFrame(() => {
+        el.modalTextInput.focus();
+        el.modalTextInput.select();
+      });
+    }
+
+    function confirmDeleteCustomPreset(preset) {
+      if (!preset) return;
+      openModal({
+        title: 'マイプリセットを削除しますか？',
+        desc: `「${preset.name}」を削除します。元に戻すことはできません。`,
+        showProgress: false,
+        primaryText: '削除する',
+        primaryDanger: true,
+        onPrimary: () => {
+          state.customPresets = state.customPresets.filter((p) => p.id !== preset.id);
+          persistCustomPresets(state.customPresets);
+          if (state.activePresetId === preset.id) {
+            state.activePresetId = null;
+          }
+          detectMatchingPreset();
+          renderPresetsUI();
+          closeModal();
+          showToast(`「${preset.name}」を削除しました`);
+        },
+        cancelText: 'キャンセル'
+      });
     }
 
     async function saveSinglePhoto(photo) {
@@ -3200,7 +3624,13 @@
         else if (e.key === 'ArrowRight') goNext();
       });
 
-      // Reset to default preset
+      // Custom preset save & reset to default preset
+      if (el.savePresetBtn) {
+        el.savePresetBtn.addEventListener('click', openSavePresetModal);
+      }
+      if (el.quickSavePresetBtn) {
+        el.quickSavePresetBtn.addEventListener('click', openSavePresetModal);
+      }
       el.resetDefaultBtn.addEventListener('click', () => {
         selectPreset('natural');
         showToast('初期設定（ナチュラル淡色）に戻しました');
